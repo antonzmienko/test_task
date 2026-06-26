@@ -5,9 +5,7 @@ ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
 run_pre_commit() {
-  if [[ -x vendor/bin/phpunit ]]; then
-    composer pre-commit
-  elif command -v docker >/dev/null 2>&1; then
+  if command -v docker >/dev/null 2>&1; then
     docker compose exec -T symfony composer pre-commit \
       || docker compose run --rm --no-deps symfony composer pre-commit
   else
