@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\GoodRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: GoodRepository::class)]
@@ -21,6 +23,17 @@ class Good
 
     #[ORM\Column(nullable: true)]
     private ?int $price = null;
+
+    /**
+     * @var Collection<int, StockMovement>
+     */
+    #[ORM\OneToMany(targetEntity: StockMovement::class, mappedBy: 'good')]
+    private Collection $stockMovements;
+
+    public function __construct()
+    {
+        $this->stockMovements = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -66,6 +79,35 @@ class Good
     public function setPrice(?int $price = null): static
     {
         $this->price = $price;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, StockMovement>
+     */
+    public function getStockMovements(): Collection
+    {
+        return $this->stockMovements;
+    }
+
+    public function addStockMovement(StockMovement $stockMovement): static
+    {
+        if (!$this->stockMovements->contains($stockMovement)) {
+            $this->stockMovements->add($stockMovement);
+            $stockMovement->setGood($this);
+        }
+
+        return $this;
+    }
+
+    public function removeStockMovement(StockMovement $stockMovement): static
+    {
+        if ($this->stockMovements->removeElement($stockMovement)) {
+            if ($stockMovement->getGood() === $this) {
+                $stockMovement->setGood(null);
+            }
+        }
 
         return $this;
     }
