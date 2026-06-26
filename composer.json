@@ -56,14 +56,24 @@
             "assets:install %PUBLIC_DIR%": "symfony-cmd"
         },
         "post-install-cmd": [
-            "@auto-scripts"
+            "@auto-scripts",
+            "@install-git-hooks"
         ],
         "post-update-cmd": [
-            "@auto-scripts"
+            "@auto-scripts",
+            "@install-git-hooks"
         ],
         "cs-check": "./vendor/bin/php-cs-fixer check",
-        "cs-fix": "./vendor/bin/php-cs-fixer check",
-        "php-stan-analyse": "./vendor/bin/phpstan analyse"
+        "cs-fix": "./vendor/bin/php-cs-fixer fix",
+        "phpstan": "./vendor/bin/phpstan analyse",
+        "php-stan-analyse": "@phpstan",
+        "test": "php bin/phpunit",
+        "pre-commit": [
+            "@cs-check",
+            "@phpstan",
+            "@test"
+        ],
+        "install-git-hooks": "git config core.hooksPath .githooks"
     },
     "conflict": {
         "symfony/symfony": "*"
