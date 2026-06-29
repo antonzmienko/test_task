@@ -18,7 +18,7 @@ class OrderRepository extends ServiceEntityRepository
 
     public function countAllOrders(): int
     {
-        $qb =$this->createQueryBuilder('o')
+        $qb = $this->createQueryBuilder('o')
             ->select('COUNT(o.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
