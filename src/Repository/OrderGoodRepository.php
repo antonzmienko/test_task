@@ -15,4 +15,12 @@ class OrderGoodRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, OrderGood::class);
     }
+
+    /**
+     * @return list<OrderGood>
+     */
+    public function findByOrderId(int $orderId): array
+    {
+        return $this->findBy(['order' => $orderId]);
+    }
 }

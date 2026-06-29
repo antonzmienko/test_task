@@ -15,4 +15,12 @@ class StockMovementRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, StockMovement::class);
     }
+
+    public function countAllStockMovements(): int
+    {
+        $qb = $this->createQueryBuilder('s')
+            ->select('COUNT(s.id)');
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
 }

@@ -15,4 +15,12 @@ class OrderRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Order::class);
     }
+
+    public function countAllOrders(): int
+    {
+        $qb =$this->createQueryBuilder('o')
+            ->select('COUNT(o.id)');
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
 }
