@@ -8,6 +8,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: StockMovementRepository::class)]
 class StockMovement
 {
+    public const string OPERATION_TYPE_INCOME = 'income';
+    public const string OPERATION_TYPE_CONSUMPTION = 'consumption';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

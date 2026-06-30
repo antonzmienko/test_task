@@ -15,4 +15,19 @@ class GoodRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Good::class);
     }
+
+    /**
+     * @param int[] $ids
+     *
+     * @return Good[]
+     */
+    public function getByIds(array $ids): array
+    {
+        $qb = $this->createQueryBuilder('g');
+
+        $qb->andWhere('g.id IN (:ids)')
+            ->setParameter('ids', $ids);
+
+        return $qb->getQuery()->getResult();
+    }
 }

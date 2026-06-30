@@ -15,14 +15,12 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 class OrderTest extends WebTestCase
 {
     // data/fixtures/good_10000.sql
-    private const GOOD_ONE_ID = 1;
-    private const GOOD_ONE_INITIAL_COUNT = 45;
-    private const GOOD_ONE_PRICE = 369;
-    private const GOOD_TWO_ID = 2;
-    private const GOOD_TWO_INITIAL_COUNT = 11;
-    private const GOOD_TWO_PRICE = 767;
-
-    private const INSUFFICIENT_STOCK_MESSAGE = 'There are not enough items in stock, the order will not be processed.';
+    private const int GOOD_ONE_ID = 1;
+    private const int GOOD_ONE_INITIAL_COUNT = 45;
+    private const int GOOD_ONE_PRICE = 369;
+    private const int GOOD_TWO_ID = 2;
+    private const int GOOD_TWO_INITIAL_COUNT = 11;
+    private const int GOOD_TWO_PRICE = 767;
 
     private KernelBrowser $apiClient;
     private GoodRepository $goodRepository;
@@ -90,7 +88,7 @@ class OrderTest extends WebTestCase
         ]);
 
         $this->assertInsufficientStockResponse();
-        $this->assertHasNotEnoughGoodCount();
+        $this->assertHasNotEnoughGoodCount(self::GOOD_ONE_ID);
 
         /** @var Good $goodOne */
         $goodOne = $this->goodRepository->find(1);
@@ -143,7 +141,7 @@ class OrderTest extends WebTestCase
         ]);
 
         $this->assertInsufficientStockResponse();
-        $this->assertHasNotEnoughGoodCount();
+        $this->assertHasNotEnoughGoodCount(self::GOOD_ONE_ID);
 
         /** @var Good $goodOne */
         $goodOne = $this->goodRepository->find(1);
@@ -256,7 +254,7 @@ class OrderTest extends WebTestCase
         ]);
 
         $this->assertInsufficientStockResponse();
-        $this->assertHasNotEnoughGoodCount();
+        $this->assertHasNotEnoughGoodCount(self::GOOD_ONE_ID);
 
         /** @var Good $goodOne */
         $goodOne = $this->goodRepository->find(1);
@@ -368,10 +366,10 @@ class OrderTest extends WebTestCase
         $content = $this->apiClient->getResponse()->getContent();
         $responseData = json_decode($content, true);
         $this->assertArrayHasKey('result', $responseData);
-        $this->assertArrayHasKey('message', $responseData['result']);
+        $this->assertArrayHasKey('messages', $responseData);
     }
 
-    private function assertHasNotEnoughGoodCount(): void
+    private function assertHasNotEnoughGoodCount(int $goodId): void
     {
         $this->assertResponseHeaderSame('content-type', 'application/json');
 
@@ -379,7 +377,13 @@ class OrderTest extends WebTestCase
         $content = $this->apiClient->getResponse()->getContent();
         $responseData = json_decode($content, true);
 
-        $this->assertEquals(self::INSUFFICIENT_STOCK_MESSAGE, $responseData['result']['message']);
+        $assertFlag = false;
+        foreach ($responseData['messages'] as $message) {
+            if ("Good $goodId is out of stock" === $message) {
+                $assertFlag = true;
+            }
+        }
+        $this->assertTrue($assertFlag);
     }
 
     private function assertNoSideEffects(): void

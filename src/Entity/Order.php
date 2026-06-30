@@ -3,12 +3,18 @@
 namespace App\Entity;
 
 use App\Repository\OrderRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\ORM\Mapping\OneToMany;
 
 #[ORM\Entity(repositoryClass: OrderRepository::class)]
 #[ORM\Table(name: '`order`')]
 class Order
 {
+    public const string STATUS_PROCESSING = 'processing';
+    public const string STATUS_COMPLETED = 'completed';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -23,6 +29,17 @@ class Order
 
     #[ORM\Column]
     private ?int $totalPrice = null;
+
+    /**
+     * @var Collection<int, OrderGood>
+     */
+    #[OneToMany(targetEntity: OrderGood::class, mappedBy: 'order')]
+    private Collection $orderGoods;
+
+    public function __construct()
+    {
+        $this->orderGoods = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -68,6 +85,24 @@ class Order
     public function setTotalPrice(int $totalPrice): static
     {
         $this->totalPrice = $totalPrice;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, OrderGood>
+     */
+    public function getOrderGoods(): Collection
+    {
+        return $this->orderGoods;
+    }
+
+    public function addOrderGood(OrderGood $orderGood): static
+    {
+        if (!$this->orderGoods->contains($orderGood)) {
+            $orderGood->setOrder($this);
+            $this->orderGoods[] = $orderGood;
+        }
 
         return $this;
     }
