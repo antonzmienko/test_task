@@ -37,30 +37,24 @@ readonly class OrderController
             return $orderInput;
         }
 
-        // проверяем пользователя
         if (!$user = $this->getUser($orderInput->userId)) {
             return $this->badRequest([
                 sprintf('User %s not found.', $orderInput->userId),
             ]);
         }
 
-        // проверяем дубли товаров, складываем одинаковые
         $orderItemsUniqueAndSummarise = $this->aggregateSumGoods($orderInput->goods);
 
         $goodsKeyId = $this->getAvailableGoods($orderItemsUniqueAndSummarise);
 
-        // проверяем товары и их остатки
         if ($errors = $this->validateGoodsAvailable($orderItemsUniqueAndSummarise, $goodsKeyId)) {
             return $this->badRequest($errors);
         }
 
-        // создаем заказ
         $order = $this->createOrder($orderItemsUniqueAndSummarise, $goodsKeyId, $user);
 
-        // создаем записи по движению товаров
         $this->createStockMovements($order, $user);
 
-        // обновляем остатки
         $this->updateGoodsCount($order, $goodsKeyId);
 
         $this->em->flush();
