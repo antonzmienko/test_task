@@ -14,3 +14,4 @@ composer.lock text eol=lf merge=ours
 *.ico binary
 *.png binary
 data/fixtures/* filter=lfs diff=lfs merge=lfs -text
+data/fixtures/jmeter/* filter=lfs diff=lfs merge=lfs -text
