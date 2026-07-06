@@ -73,7 +73,7 @@
         "cs-check": "./vendor/bin/php-cs-fixer check",
         "cs-show-changes": "./vendor/bin/php-cs-fixer fix --diff --dry-run -v",
         "cs-fix": "./vendor/bin/php-cs-fixer fix",
-        "phpstan": "./vendor/bin/phpstan analyse",
+        "phpstan": "./vendor/bin/phpstan analyse --memory-limit=-1",
         "php-stan-analyse": "@phpstan",
         "test": "php bin/phpunit",
         "pre-commit": [
