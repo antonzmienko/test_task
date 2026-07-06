@@ -29,3 +29,10 @@ phpstan.neon
 /.idea
 /.cursor
 ###< ide ###
+
+jmeter/async_load/log
+jmeter/async_load/report
+jmeter/synchrone_load/log
+jmeter/synchrone_load/report
+config/secrets/dev
+config/secrets/prod
