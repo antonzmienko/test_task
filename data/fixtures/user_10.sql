@@ -1,11 +1,3 @@
-INSERT INTO `user` (`id`, `name`) VALUES (1,'Admin');
-INSERT INTO `user` (`id`, `name`) VALUES (2,'Katelin');
-INSERT INTO `user` (`id`, `name`) VALUES (3,'Berniece');
-INSERT INTO `user` (`id`, `name`) VALUES (4,'Ramona');
-INSERT INTO `user` (`id`, `name`) VALUES (5,'Emmitt');
-INSERT INTO `user` (`id`, `name`) VALUES (6,'Dawn');
-INSERT INTO `user` (`id`, `name`) VALUES (7,'Tyler');
-INSERT INTO `user` (`id`, `name`) VALUES (8,'Rosalind');
-INSERT INTO `user` (`id`, `name`) VALUES (9,'Simone');
-INSERT INTO `user` (`id`, `name`) VALUES (10,'Yoshiko');
-
+version https://git-lfs.github.com/spec/v1
+oid sha256:970f81b74b583f98b2f71e18a977c33468e59cc98df9da401b69f7e54bf81f14
+size 554
