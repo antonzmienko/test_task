@@ -90,7 +90,7 @@ RUN <<-EOF
 	mkdir -p var/cache var/log var/share
 	composer dump-autoload --classmap-authoritative --no-dev
 	composer dump-env prod
-	composer run-script --no-dev post-install-cmd
+	composer run-script --no-dev auto-scripts
 	if [ -f importmap.php ]; then
 		php bin/console asset-map:compile
 	fi
@@ -156,8 +156,6 @@ COPY --chown=www-data:0 --from=frankenphp_prod_builder /app/var /app/var
 RUN chmod g=u /app/var
 
 COPY --link --chmod=755 frankenphp/docker-entrypoint.sh /usr/local/bin/docker-entrypoint
-
-USER www-data
 
 WORKDIR /app
 
