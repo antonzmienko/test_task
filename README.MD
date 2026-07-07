@@ -16,29 +16,19 @@ HTTP_PORT=8080
 HTTPS_PORT=8443
 ```
 
-## Pre-commit
+## Нагрузочное тестирование (JMeter)
 
-Перед каждым `git commit` автоматически запускаются php-cs-fixer (check), phpstan и unit-тесты.
-
-Активация хука (выполняется автоматически при `composer install` / `composer update`):
+**Подготовка данных (один раз перед прогоном):**
 ```
-composer install-git-hooks
-```
-или вручную:
-```
-git config core.hooksPath .githooks
+./scripts/setup_for_local.sh
 ```
 
-Запуск проверок без коммита:
+**Запуск** — из корня репозитория:
 ```
-composer pre-commit
-```
-или через Docker:
-```
-docker compose exec symfony composer pre-commit
+jmeter -n -t jmeter/async_load/async_load.jmx -l jmeter/async_load/log/log.jtl -e -o jmeter/async_load/report
 ```
 
-Пропустить хук для одного коммита:
-```
-git commit --no-verify
-```
+**Примечания:**
+- Запускать только из корня проекта (путь к `data/jmeter/orders.csv` относительный).
+- Если в `.env` изменён `HTTP_PORT` (например `8080`), в `.jmx` нужно поменять порт с `80` на тот же.
+- Папки `log/` и `report/` создаются JMeter автоматически.
