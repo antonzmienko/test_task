@@ -29,7 +29,7 @@ class StockMovementFixtures extends Fixture implements FixtureGroupInterface
         $conn->executeStatement('SET FOREIGN_KEY_CHECKS=0;');
 
         // @phpstan-ignore-next-line (because we sure that is string)
-        $filePath = $this->params->get('kernel.project_dir').'/data/fixtures/stock_movement_with_top.sql';
+        $filePath = $this->params->get('kernel.project_dir').'/data/fixtures/stock_movement_100000.sql';
         $this->sqlFileBatchedLoader->load($conn, $filePath, 'stock_movement');
 
         $this->em->flush();
