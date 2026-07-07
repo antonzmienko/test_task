@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Good;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -23,11 +24,16 @@ class GoodRepository extends ServiceEntityRepository
      */
     public function getByIds(array $ids): array
     {
+        sort($ids);
+
         $qb = $this->createQueryBuilder('g');
 
         $qb->andWhere('g.id IN (:ids)')
-            ->setParameter('ids', $ids);
+            ->setParameter('ids', $ids)
+            ->orderBy('g.id', 'ASC');
 
-        return $qb->getQuery()->getResult();
+        return $qb->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getResult();
     }
 }

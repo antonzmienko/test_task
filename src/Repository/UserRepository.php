@@ -15,4 +15,14 @@ class UserRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, User::class);
     }
+
+    /**
+     * @return list<array{id: int}>
+     */
+    public function getAllIds(): array
+    {
+        $qb = $this->createQueryBuilder('u');
+
+        return $qb->select('u.id')->getQuery()->getResult();
+    }
 }

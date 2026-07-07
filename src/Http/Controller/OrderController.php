@@ -11,7 +11,9 @@ use App\Http\Input\OrderInput;
 use App\Http\Input\OrderItemInput;
 use App\Repository\GoodRepository;
 use App\Repository\UserRepository;
+use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -22,10 +24,13 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 readonly class OrderController
 {
+    private const MAX_DEADLOCK_RETRIES = 5;
+
     public function __construct(
         private UserRepository $userRepository,
         private GoodRepository $goodRepository,
         private EntityManagerInterface $em,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -45,32 +50,56 @@ readonly class OrderController
 
         $orderItemsUniqueAndSummarise = $this->aggregateSumGoods($orderInput->goods);
 
-        $goodsKeyId = $this->getAvailableGoods($orderItemsUniqueAndSummarise);
+        for ($attempt = 0; $attempt < self::MAX_DEADLOCK_RETRIES; ++$attempt) {
+            try {
+                $this->em->beginTransaction();
+                $goodsKeyId = $this->getAvailableGoods($orderItemsUniqueAndSummarise);
 
-        if ($errors = $this->validateGoodsAvailable($orderItemsUniqueAndSummarise, $goodsKeyId)) {
-            return $this->badRequest($errors);
+                if ($errors = $this->validateGoodsAvailable($orderItemsUniqueAndSummarise, $goodsKeyId)) {
+                    $this->em->rollback();
+                    $this->em->clear();
+
+                    return $this->badRequest($errors);
+                }
+                $order = $this->createOrder($orderItemsUniqueAndSummarise, $goodsKeyId, $user);
+
+                $this->createStockMovements($order, $user);
+
+                $this->updateGoodsCount($order, $goodsKeyId);
+
+                $this->em->flush();
+                $this->em->getConnection()->commit();
+                $this->em->clear();
+
+                return new Response(
+                    json_encode([
+                        'result' => [
+                            'id' => $order->getId(),
+                        ],
+                    ], JSON_THROW_ON_ERROR),
+                    Response::HTTP_CREATED,
+                    ['content-type' => 'application/json']
+                );
+            } catch (DeadlockException) {
+                $this->em->rollback();
+                $this->em->clear();
+                if (self::MAX_DEADLOCK_RETRIES - 1 === $attempt) {
+                    return new Response('Temporary conflict, please retry.', Response::HTTP_SERVICE_UNAVAILABLE);
+                }
+                usleep(1000 * ($attempt + 1));
+            } catch (\Throwable $exception) {
+                $this->em->getConnection()->rollBack();
+                $this->em->clear();
+                $this->logger->error('Error in handle order create', [
+                    'exception' => $exception,
+                    'other_data' => $request->getContent(),
+                ]);
+
+                return new Response('Server error. Please try latter.', Response::HTTP_INTERNAL_SERVER_ERROR);
+            }
         }
 
-        $order = $this->createOrder($orderItemsUniqueAndSummarise, $goodsKeyId, $user);
-
-        $this->createStockMovements($order, $user);
-
-        $this->updateGoodsCount($order, $goodsKeyId);
-
-        $this->em->flush();
-        $this->em->clear();
-
-        $content = [
-            'result' => [
-                'id' => $order->getId(),
-            ],
-        ];
-
-        return new Response(
-            json_encode($content, JSON_THROW_ON_ERROR),
-            Response::HTTP_CREATED,
-            ['content-type' => 'application/json']
-        );
+        return new Response('Temporary conflict, please retry.', 503, ['Retry-After' => '1']);
     }
 
     private function parseOrderInput(
