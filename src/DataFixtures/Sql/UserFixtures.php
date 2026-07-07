@@ -14,6 +14,7 @@ class UserFixtures extends Fixture implements FixtureGroupInterface
     public function __construct(
         private readonly ParameterBagInterface $params,
         private readonly EntityManagerInterface $em,
+        private readonly SqlFileBatchedLoader $sqlFileBatchedLoader,
     ) {
     }
 
@@ -31,13 +32,7 @@ class UserFixtures extends Fixture implements FixtureGroupInterface
 
         // @phpstan-ignore-next-line (because we sure that is string)
         $filePath = $this->params->get('kernel.project_dir').'/data/fixtures/user_10.sql';
-        $sql = file_get_contents($filePath);
-
-        if (false === $sql) {
-            throw new \Exception('Fixture file not found by route : '.$filePath);
-        }
-
-        $conn->executeStatement($sql);
+        $this->sqlFileBatchedLoader->load($conn, $filePath, 'user');
 
         $this->em->flush();
     }

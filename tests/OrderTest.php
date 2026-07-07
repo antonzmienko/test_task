@@ -16,11 +16,13 @@ class OrderTest extends WebTestCase
 {
     // data/fixtures/good_10000.sql
     private const int GOOD_ONE_ID = 1;
-    private const int GOOD_ONE_INITIAL_COUNT = 45;
-    private const int GOOD_ONE_PRICE = 369;
+    private const int GOOD_ONE_INITIAL_COUNT = 643;
+    private const int GOOD_ONE_PRICE = 508;
     private const int GOOD_TWO_ID = 2;
-    private const int GOOD_TWO_INITIAL_COUNT = 11;
-    private const int GOOD_TWO_PRICE = 767;
+    private const int GOOD_TWO_INITIAL_COUNT = 31;
+    private const int GOOD_TWO_PRICE = 690;
+
+    private const int INITIAL_STOCK_MOVEMENT_COUNT = 100_000;
 
     private KernelBrowser $apiClient;
     private GoodRepository $goodRepository;
@@ -67,14 +69,14 @@ class OrderTest extends WebTestCase
         /** @var Good $goodTwo */
         $goodTwo = $this->goodRepository->find(2);
 
-        $this->assertEquals(42, $goodOne->getCount());
-        $this->assertEquals(7, $goodTwo->getCount());
+        $this->assertEquals(640, $goodOne->getCount());
+        $this->assertEquals(27, $goodTwo->getCount());
 
         $countOrders = $this->orderRepository->countAllOrders();
         $this->assertEquals(1, $countOrders);
 
         $countStockMovements = $this->stockMovementRepository->countAllStockMovements();
-        $this->assertEquals(2, $countStockMovements);
+        $this->assertEquals(self::INITIAL_STOCK_MOVEMENT_COUNT + 2, $countStockMovements);
     }
 
     public function testMakeOrderNotEnoughGoods(): void
@@ -82,7 +84,7 @@ class OrderTest extends WebTestCase
         $this->postOrder([
             'userId' => 1,
             'goods' => [
-                ['id' => self::GOOD_ONE_ID, 'count' => 50],
+                ['id' => self::GOOD_ONE_ID, 'count' => 700],
                 ['id' => self::GOOD_TWO_ID, 'count' => 4],
             ],
         ]);
@@ -116,17 +118,17 @@ class OrderTest extends WebTestCase
 
         /** @var Good $goodOne */
         $goodOne = $this->goodRepository->find(1);
-        $this->assertEquals(40, $goodOne->getCount());
+        $this->assertEquals(638, $goodOne->getCount());
 
         /** @var Good $goodTwo */
         $goodTwo = $this->goodRepository->find(2);
-        $this->assertEquals(7, $goodTwo->getCount());
+        $this->assertEquals(27, $goodTwo->getCount());
 
         $countOrders = $this->orderRepository->countAllOrders();
         $this->assertEquals(1, $countOrders);
 
         $countStockMovements = $this->stockMovementRepository->countAllStockMovements();
-        $this->assertEquals(2, $countStockMovements);
+        $this->assertEquals(self::INITIAL_STOCK_MOVEMENT_COUNT + 2, $countStockMovements);
     }
 
     public function testDoubleGoodsInOrderNotEnoughGoods(): void
@@ -134,8 +136,8 @@ class OrderTest extends WebTestCase
         $this->postOrder([
             'userId' => 1,
             'goods' => [
-                ['id' => self::GOOD_ONE_ID, 'count' => 20],
-                ['id' => self::GOOD_ONE_ID, 'count' => 30],
+                ['id' => self::GOOD_ONE_ID, 'count' => 600],
+                ['id' => self::GOOD_ONE_ID, 'count' => 100],
                 ['id' => self::GOOD_TWO_ID, 'count' => 4],
             ],
         ]);
@@ -173,7 +175,7 @@ class OrderTest extends WebTestCase
         $this->assertEquals(self::GOOD_TWO_INITIAL_COUNT, $goodTwo->getCount());
 
         $this->assertEquals(1, $this->orderRepository->countAllOrders());
-        $this->assertEquals(1, $this->stockMovementRepository->countAllStockMovements());
+        $this->assertEquals(self::INITIAL_STOCK_MOVEMENT_COUNT + 1, $this->stockMovementRepository->countAllStockMovements());
     }
 
     public function testOrderPersistedCorrectlyOnSuccess(): void
@@ -320,7 +322,7 @@ class OrderTest extends WebTestCase
                 400,
             ],
             'nonexistent good id' => [
-                ['userId' => 1, 'goods' => [['id' => 99999, 'count' => 1]]],
+                ['userId' => 1, 'goods' => [['id' => 999999, 'count' => 1]]],
                 400,
             ],
         ];
@@ -389,7 +391,7 @@ class OrderTest extends WebTestCase
     private function assertNoSideEffects(): void
     {
         $this->assertEquals(0, $this->orderRepository->countAllOrders());
-        $this->assertEquals(0, $this->stockMovementRepository->countAllStockMovements());
+        $this->assertEquals(self::INITIAL_STOCK_MOVEMENT_COUNT, $this->stockMovementRepository->countAllStockMovements());
     }
 
     private function assertOrderGood(OrderGood $orderGood, int $goodId, int $count, int $price): void

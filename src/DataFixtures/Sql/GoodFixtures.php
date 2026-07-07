@@ -13,6 +13,7 @@ class GoodFixtures extends Fixture implements FixtureGroupInterface
     public function __construct(
         private readonly ParameterBagInterface $params,
         private readonly EntityManagerInterface $em,
+        private readonly SqlFileBatchedLoader $sqlFileBatchedLoader,
     ) {
     }
 
@@ -28,16 +29,15 @@ class GoodFixtures extends Fixture implements FixtureGroupInterface
     {
         $conn = $this->em->getConnection();
 
+        $conn->executeStatement('SET FOREIGN_KEY_CHECKS=0;');
+
         // @phpstan-ignore-next-line (because we sure that is string)
-        $filePath = $this->params->get('kernel.project_dir').'/data/fixtures/good_10000.sql';
-        $sql = file_get_contents($filePath);
-
-        if (false === $sql) {
-            throw new \Exception('Fixture file not found by route : '.$filePath);
-        }
-
-        $conn->executeStatement($sql);
+        $filePath = $this->params->get('kernel.project_dir').'/data/fixtures/good_100000_with_top.sql';
+        $this->sqlFileBatchedLoader->load($conn, $filePath, 'good');
 
         $this->em->flush();
+
+        $this->em->getConnection()
+            ->executeStatement('SET FOREIGN_KEY_CHECKS=1;');
     }
 }
