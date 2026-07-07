@@ -31,7 +31,12 @@ readonly class GenerateLoadTestData
      */
     public function __invoke(): int
     {
-        $file = fopen($this->kernel->getProjectDir().'/data/jmeter/orders.csv', 'w');
+        $filePath = $this->kernel->getProjectDir().'/data/jmeter/orders.csv';
+        $file = fopen($filePath, 'w');
+
+        if (false === $file) {
+            throw new \RuntimeException('Cannot open file for writing: '.$filePath);
+        }
 
         fputcsv($file, ['userId', 'goods'], ';');
 
