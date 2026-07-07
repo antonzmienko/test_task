@@ -17,17 +17,11 @@ class StockMovementFixtures extends Fixture implements FixtureGroupInterface
     ) {
     }
 
-    /**
-     * @inheritDoc
-     */
     public static function getGroups(): array
     {
         return ['sql'];
     }
 
-    /**
-     * @inheritDoc
-     */
     public function load(ObjectManager $manager): void
     {
         $conn = $this->em->getConnection();

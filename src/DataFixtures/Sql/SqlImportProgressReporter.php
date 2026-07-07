@@ -5,7 +5,6 @@ namespace App\DataFixtures\Sql;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Output\ConsoleOutput;
 
-
 // powered by AI
 final class SqlImportProgressReporter
 {
