@@ -13,6 +13,7 @@ use App\Services\OrderItemInput\GetAvailableGoodsByOrderItemInputService;
 use App\Services\OrderItemInput\MergeDuplicateOrderItemInputService;
 use App\Services\OrderItemInput\ValidateGoodsAvailableByOrderItemInputService;
 use App\Services\OrderItemInput\ValidateOrderItemInputException;
+use App\Services\StockMovement\CreateStockMovementsService;
 use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -28,6 +29,7 @@ readonly class CreateOrderService
         private GetAvailableGoodsByOrderItemInputService $getAvailableGoodsByOrderItemInputService,
         private ValidateGoodsAvailableByOrderItemInputService $validateGoodsAvailableByOrderItemInputService,
         private UpdateGoodsCountByOrderService $updateGoodsCountByOrderService,
+        private CreateStockMovementsService $createStockMovementsService,
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
     ) {
@@ -58,7 +60,7 @@ readonly class CreateOrderService
 
                 $order->setTotalPrice($totalPrice);
 
-                $this->createStockMovements($order, $user);
+                ($this->createStockMovementsService)($order, $user);
 
                 ($this->updateGoodsCountByOrderService)($order);
 
@@ -118,18 +120,5 @@ readonly class CreateOrderService
         }
 
         return $totalPrice;
-    }
-
-    private function createStockMovements(Order $order, User $user): void
-    {
-        /** @var OrderGood $orderGood */
-        foreach ($order->getOrderGoods() as $orderGood) {
-            $stockMovement = new StockMovement();
-            $stockMovement->setOperationType(StockMovement::OPERATION_TYPE_CONSUMPTION);
-            $stockMovement->setUser($user);
-            $stockMovement->setGood($orderGood->getGood());
-            $stockMovement->setCount($orderGood->getCount());
-            $this->em->persist($stockMovement);
-        }
     }
 }
