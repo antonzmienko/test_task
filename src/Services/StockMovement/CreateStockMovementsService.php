@@ -14,6 +14,7 @@ readonly class CreateStockMovementsService
         private EntityManagerInterface $em,
     ) {
     }
+
     public function __invoke(Order $order, User $user): void
     {
         /** @var OrderGood $orderGood */
