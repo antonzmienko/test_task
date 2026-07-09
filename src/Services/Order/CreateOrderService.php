@@ -8,6 +8,7 @@ use App\Entity\OrderGood;
 use App\Entity\StockMovement;
 use App\Entity\User;
 use App\Http\Input\OrderItemInput;
+use App\Services\Good\UpdateGoodsCountByOrderService;
 use App\Services\OrderItemInput\GetAvailableGoodsByOrderItemInputService;
 use App\Services\OrderItemInput\MergeDuplicateOrderItemInputService;
 use App\Services\OrderItemInput\ValidateGoodsAvailableByOrderItemInputService;
@@ -26,6 +27,7 @@ readonly class CreateOrderService
         private MergeDuplicateOrderItemInputService $mergeDuplicateOrderItemInputService,
         private GetAvailableGoodsByOrderItemInputService $getAvailableGoodsByOrderItemInputService,
         private ValidateGoodsAvailableByOrderItemInputService $validateGoodsAvailableByOrderItemInputService,
+        private UpdateGoodsCountByOrderService $updateGoodsCountByOrderService,
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
     ) {
@@ -58,7 +60,7 @@ readonly class CreateOrderService
 
                 $this->createStockMovements($order, $user);
 
-                $this->updateGoodsCount($order, $goodsKeyId);
+                ($this->updateGoodsCountByOrderService)($order);
 
                 $this->em->persist($order);
 
@@ -128,24 +130,6 @@ readonly class CreateOrderService
             $stockMovement->setGood($orderGood->getGood());
             $stockMovement->setCount($orderGood->getCount());
             $this->em->persist($stockMovement);
-        }
-    }
-
-    /**
-     * @param Good[] $goodsKeyId
-     */
-    private function updateGoodsCount(Order $order, array $goodsKeyId): void
-    {
-        $orderGoods = $order->getOrderGoods();
-        foreach ($orderGoods as $orderGood) {
-            $goodId = $orderGood->getGood()?->getId();
-            if (null === $goodId) {
-                throw new \LogicException('OrderGood must reference a persisted good.');
-            }
-
-            $good = $goodsKeyId[$goodId];
-            $good->setCount($good->getCount() - $orderGood->getCount());
-            $this->em->persist($good);
         }
     }
 }
