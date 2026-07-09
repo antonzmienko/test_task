@@ -16,7 +16,6 @@ use App\Services\StockMovement\CreateStockMovementsService;
 use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 readonly class CreateOrderService
@@ -39,7 +38,7 @@ readonly class CreateOrderService
      *
      * @throws \Exception
      */
-    public function __invoke(array $orderItemsInput, User $user, Request $request): Order
+    public function __invoke(array $orderItemsInput, User $user): Order
     {
         for ($attempt = 0; $attempt < self::MAX_DEADLOCK_RETRIES; ++$attempt) {
             try {
@@ -88,7 +87,7 @@ readonly class CreateOrderService
                 $this->em->clear();
                 $this->logger->error('Error in handle order create', [
                     'exception' => $exception,
-                    'other_data' => $request->getContent(),
+                    'other_data' => [$orderItemsInput, $user],
                 ]);
 
                 throw $exception;

@@ -37,7 +37,7 @@ readonly class OrderController
 
         $user = ($this->getUserService)($orderInput->userId);
 
-        $order = ($this->createOrderService)($orderInput->goods, $user, $request);
+        $order = ($this->createOrderService)($orderInput->goods, $user);
 
         return new Response(
             json_encode([
