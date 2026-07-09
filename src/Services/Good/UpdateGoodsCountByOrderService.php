@@ -5,7 +5,7 @@ namespace App\Services\Good;
 use App\Entity\Order;
 use Doctrine\ORM\EntityManagerInterface;
 
-readonly class UpdateGoodsCountByOrderService
+readonly class UpdateGoodsCountByOrderService implements UpdateGoodsCountByOrderInterface
 {
     public function __construct(
         private EntityManagerInterface $em,

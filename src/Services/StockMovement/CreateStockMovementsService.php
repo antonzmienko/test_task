@@ -8,7 +8,7 @@ use App\Entity\StockMovement;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 
-readonly class CreateStockMovementsService
+readonly class CreateStockMovementsService implements CreateStockMovementsInterface
 {
     public function __construct(
         private EntityManagerInterface $em,

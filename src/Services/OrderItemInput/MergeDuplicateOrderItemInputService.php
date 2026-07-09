@@ -4,18 +4,18 @@ namespace App\Services\OrderItemInput;
 
 use App\Http\Input\OrderItemInput;
 
-class MergeDuplicateOrderItemInputService
+class MergeDuplicateOrderItemInputService implements MergeDuplicateOrderItemInputInterface
 {
     /**
-     * @param OrderItemInput[] $goods
+     * @param OrderItemInput[] $orderItemsInput
      *
      * @return OrderItemInput[]
      */
-    public function __invoke(array $goods): array
+    public function __invoke(array $orderItemsInput): array
     {
         $resultArrGoods = [];
 
-        foreach ($goods as $good) {
+        foreach ($orderItemsInput as $good) {
             if (array_key_exists($good->id, $resultArrGoods)) {
                 $resultArrGoods[$good->id]->count = $resultArrGoods[$good->id]->count + $good->count;
             } else {

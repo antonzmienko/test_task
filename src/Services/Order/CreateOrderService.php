@@ -7,12 +7,12 @@ use App\Entity\Order;
 use App\Entity\OrderGood;
 use App\Entity\User;
 use App\Http\Input\OrderItemInput;
-use App\Services\Good\UpdateGoodsCountByOrderService;
-use App\Services\OrderItemInput\GetAvailableGoodsByOrderItemInputService;
-use App\Services\OrderItemInput\MergeDuplicateOrderItemInputService;
-use App\Services\OrderItemInput\ValidateGoodsAvailableByOrderItemInputService;
+use App\Services\Good\UpdateGoodsCountByOrderInterface;
+use App\Services\OrderItemInput\GetAvailableGoodsByOrderItemsInputInterface;
+use App\Services\OrderItemInput\MergeDuplicateOrderItemInputInterface;
+use App\Services\OrderItemInput\ValidateGoodsAvailableByOrderItemInputInterface;
 use App\Services\OrderItemInput\ValidateOrderItemInputException;
-use App\Services\StockMovement\CreateStockMovementsService;
+use App\Services\StockMovement\CreateStockMovementsInterface;
 use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -23,11 +23,11 @@ readonly class CreateOrderService
     private const int MAX_DEADLOCK_RETRIES = 5;
 
     public function __construct(
-        private MergeDuplicateOrderItemInputService $mergeDuplicateOrderItemInputService,
-        private GetAvailableGoodsByOrderItemInputService $getAvailableGoodsByOrderItemInputService,
-        private ValidateGoodsAvailableByOrderItemInputService $validateGoodsAvailableByOrderItemInputService,
-        private UpdateGoodsCountByOrderService $updateGoodsCountByOrderService,
-        private CreateStockMovementsService $createStockMovementsService,
+        private MergeDuplicateOrderItemInputInterface $mergeDuplicateOrderItemInputService,
+        private GetAvailableGoodsByOrderItemsInputInterface $getAvailableGoodsByOrderItemInputService,
+        private ValidateGoodsAvailableByOrderItemInputInterface $validateGoodsAvailableByOrderItemInputService,
+        private UpdateGoodsCountByOrderInterface $updateGoodsCountByOrderService,
+        private CreateStockMovementsInterface $createStockMovementsService,
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
     ) {

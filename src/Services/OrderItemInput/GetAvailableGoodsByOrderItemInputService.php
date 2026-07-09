@@ -8,7 +8,7 @@ use App\Repository\GoodRepository;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
 
-readonly class GetAvailableGoodsByOrderItemInputService
+readonly class GetAvailableGoodsByOrderItemInputService implements GetAvailableGoodsByOrderItemsInputInterface
 {
     public function __construct(
         private GoodRepository $goodRepository,

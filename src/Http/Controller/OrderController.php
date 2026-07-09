@@ -3,7 +3,7 @@
 namespace App\Http\Controller;
 
 use App\Http\Input\OrderInput;
-use App\Services\Order\CreateOrderService;
+use App\Services\Order\CreateOrderServiceFactory;
 use App\Services\OrderItemInput\ValidateOrderItemInputException;
 use App\Services\User\GetUserService;
 use App\Services\User\NotFoundUserException;
@@ -21,7 +21,7 @@ readonly class OrderController
 {
     public function __construct(
         private GetUserService $getUserService,
-        private CreateOrderService $createOrderService,
+        private CreateOrderServiceFactory $createOrderServiceFactory,
     ) {
     }
 
@@ -37,7 +37,8 @@ readonly class OrderController
 
         $user = ($this->getUserService)($orderInput->userId);
 
-        $order = ($this->createOrderService)($orderInput->goods, $user);
+        $createOrderService = $this->createOrderServiceFactory->generate();
+        $order = $createOrderService($orderInput->goods, $user);
 
         return new Response(
             json_encode([

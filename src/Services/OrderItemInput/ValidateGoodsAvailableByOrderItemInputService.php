@@ -5,7 +5,7 @@ namespace App\Services\OrderItemInput;
 use App\Entity\Good;
 use App\Http\Input\OrderItemInput;
 
-class ValidateGoodsAvailableByOrderItemInputService
+class ValidateGoodsAvailableByOrderItemInputService implements ValidateGoodsAvailableByOrderItemInputInterface
 {
     /**
      * @param OrderItemInput[] $orderItems
