@@ -48,24 +48,11 @@ readonly class CreateOrderService
                     throw new ValidateOrderItemInputException($errors);
                 }
 
-                $totalPrice = 0;
-
                 $order = new Order();
                 $order->setUser($user);
                 $order->setState(Order::STATUS_PROCESSING);
 
-                foreach ($orderItems as $orderItem) {
-                    $good = $goodsKeyId[$orderItem->id];
-
-                    $orderGood = new OrderGood();
-                    $orderGood->setGood($good);
-                    $orderGood->setCount($orderItem->count);
-                    $orderGood->setPrice($good->getPrice());
-                    $this->em->persist($orderGood);
-
-                    $order->addOrderGood($orderGood);
-                    $totalPrice += $orderGood->getPrice() * $orderGood->getCount();
-                }
+                $totalPrice = $this->addGoodsToOrder($order, $orderItems, $goodsKeyId);
 
                 $order->setTotalPrice($totalPrice);
 
@@ -105,6 +92,30 @@ readonly class CreateOrderService
         }
 
         throw new \Exception('Temporary conflict, please retry.', Response::HTTP_SERVICE_UNAVAILABLE);
+    }
+
+    /**
+     * @param OrderItemInput[] $orderItems
+     * @param Good[]           $goodsKeyId
+     */
+    private function addGoodsToOrder(Order $order, array $orderItems, array $goodsKeyId): int
+    {
+        $totalPrice = 0;
+
+        foreach ($orderItems as $orderItem) {
+            $good = $goodsKeyId[$orderItem->id];
+
+            $orderGood = new OrderGood();
+            $orderGood->setGood($good);
+            $orderGood->setCount($orderItem->count);
+            $orderGood->setPrice($good->getPrice());
+            $this->em->persist($orderGood);
+
+            $order->addOrderGood($orderGood);
+            $totalPrice += $orderGood->getPrice() * $orderGood->getCount();
+        }
+
+        return $totalPrice;
     }
 
     private function createStockMovements(Order $order, User $user): void
