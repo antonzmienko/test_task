@@ -5,7 +5,6 @@ namespace App\Services\Order;
 use App\Entity\Good;
 use App\Entity\Order;
 use App\Entity\OrderGood;
-use App\Entity\StockMovement;
 use App\Entity\User;
 use App\Http\Input\OrderItemInput;
 use App\Services\Good\UpdateGoodsCountByOrderService;
@@ -56,7 +55,8 @@ readonly class CreateOrderService
                 $order->setUser($user);
                 $order->setState(Order::STATUS_PROCESSING);
 
-                $totalPrice = $this->addGoodsToOrder($order, $orderItems, $goodsKeyId);
+                $this->addGoodsToOrder($order, $orderItems, $goodsKeyId);
+                $totalPrice = $this->calculateTotalPrice($order);
 
                 $order->setTotalPrice($totalPrice);
 
@@ -102,10 +102,8 @@ readonly class CreateOrderService
      * @param OrderItemInput[] $orderItems
      * @param Good[]           $goodsKeyId
      */
-    private function addGoodsToOrder(Order $order, array $orderItems, array $goodsKeyId): int
+    private function addGoodsToOrder(Order $order, array $orderItems, array $goodsKeyId): void
     {
-        $totalPrice = 0;
-
         foreach ($orderItems as $orderItem) {
             $good = $goodsKeyId[$orderItem->id];
 
@@ -116,6 +114,13 @@ readonly class CreateOrderService
             $this->em->persist($orderGood);
 
             $order->addOrderGood($orderGood);
+        }
+    }
+
+    private function calculateTotalPrice(Order $order): int
+    {
+        $totalPrice = 0;
+        foreach ($order->getOrderGoods() as $orderGood) {
             $totalPrice += $orderGood->getPrice() * $orderGood->getCount();
         }
 
