@@ -11,6 +11,10 @@ use App\Http\Input\OrderInput;
 use App\Http\Input\OrderItemInput;
 use App\Repository\GoodRepository;
 use App\Repository\UserRepository;
+use App\Services\OrderItemInput\MergeDuplicateOrderItemInputService;
+use App\Services\User\GetUserService;
+use App\Services\User\NotFoundUserException;
+use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -27,28 +31,29 @@ readonly class OrderController
     private const MAX_DEADLOCK_RETRIES = 5;
 
     public function __construct(
-        private UserRepository $userRepository,
+        private GetUserService $getUserService,
+        private MergeDuplicateOrderItemInputService $mergeDuplicateOrderItemInputService,
         private GoodRepository $goodRepository,
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
     ) {
     }
 
+    /**
+     * @throws NotFoundUserException
+     * @throws Exception
+     */
     #[Route('/api/order', name: 'api.order', methods: 'POST')]
-    public function handle(Request $request, SerializerInterface $serializer, ValidatorInterface $validator): Response
+    public function __invoke(Request $request, SerializerInterface $serializer, ValidatorInterface $validator): Response
     {
         $orderInput = $this->parseOrderInput($request, $serializer, $validator);
         if ($orderInput instanceof Response) {
             return $orderInput;
         }
 
-        if (!$user = $this->getUser($orderInput->userId)) {
-            return $this->badRequest([
-                sprintf('User %s not found.', $orderInput->userId),
-            ]);
-        }
+        $user = ($this->getUserService)($orderInput->userId);
 
-        $orderItemsUniqueAndSummarise = $this->aggregateSumGoods($orderInput->goods);
+        $orderItemsUniqueAndSummarise = ($this->mergeDuplicateOrderItemInputService)($orderInput->goods);
 
         for ($attempt = 0; $attempt < self::MAX_DEADLOCK_RETRIES; ++$attempt) {
             try {
@@ -136,34 +141,6 @@ readonly class OrderController
             Response::HTTP_BAD_REQUEST,
             ['Content-Type' => 'application/json'],
         );
-    }
-
-    private function getUser(int $userId): User|false
-    {
-        /** @var User|null $user */
-        $user = $this->userRepository->find($userId);
-
-        return $user ?? false;
-    }
-
-    /**
-     * @param OrderItemInput[] $goods
-     *
-     * @return OrderItemInput[]
-     */
-    private function aggregateSumGoods(array $goods): array
-    {
-        $resultArrGoods = [];
-
-        foreach ($goods as $good) {
-            if (array_key_exists($good->id, $resultArrGoods)) {
-                $resultArrGoods[$good->id]->count = $resultArrGoods[$good->id]->count + $good->count;
-            } else {
-                $resultArrGoods[$good->id] = $good;
-            }
-        }
-
-        return $resultArrGoods;
     }
 
     /**
