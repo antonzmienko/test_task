@@ -9,7 +9,7 @@ use App\Entity\StockMovement;
 use App\Entity\User;
 use App\Http\Input\OrderInput;
 use App\Http\Input\OrderItemInput;
-use App\Repository\GoodRepository;
+use App\Services\OrderItemInput\GetAvailableGoodsByOrderItemInputService;
 use App\Services\OrderItemInput\MergeDuplicateOrderItemInputService;
 use App\Services\User\GetUserService;
 use App\Services\User\NotFoundUserException;
@@ -32,7 +32,7 @@ readonly class OrderController
     public function __construct(
         private GetUserService $getUserService,
         private MergeDuplicateOrderItemInputService $mergeDuplicateOrderItemInputService,
-        private GoodRepository $goodRepository,
+        private GetAvailableGoodsByOrderItemInputService $getAvailableGoodsByOrderItemInputService,
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
     ) {
@@ -57,7 +57,7 @@ readonly class OrderController
         for ($attempt = 0; $attempt < self::MAX_DEADLOCK_RETRIES; ++$attempt) {
             try {
                 $this->em->beginTransaction();
-                $goodsKeyId = $this->getAvailableGoods($orderItemsUniqueAndSummarise);
+                $goodsKeyId = ($this->getAvailableGoodsByOrderItemInputService)($orderItemsUniqueAndSummarise);
 
                 if ($errors = $this->validateGoodsAvailable($orderItemsUniqueAndSummarise, $goodsKeyId)) {
                     $this->em->rollback();
@@ -140,29 +140,6 @@ readonly class OrderController
             Response::HTTP_BAD_REQUEST,
             ['Content-Type' => 'application/json'],
         );
-    }
-
-    /**
-     * @param OrderItemInput[] $orderItems
-     *
-     * @return Good[]
-     */
-    private function getAvailableGoods(array $orderItems): array
-    {
-        $goodsIds = array_keys($orderItems);
-
-        $goods = $this->goodRepository->getByIds($goodsIds);
-        $goodsKeyId = [];
-        foreach ($goods as $good) {
-            $id = $good->getId();
-            if (null === $id) {
-                throw new \LogicException('Good loaded from database must have an ID.');
-            }
-
-            $goodsKeyId[$id] = $good;
-        }
-
-        return $goodsKeyId;
     }
 
     /**
