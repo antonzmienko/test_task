@@ -10,7 +10,6 @@ use App\Entity\User;
 use App\Http\Input\OrderInput;
 use App\Http\Input\OrderItemInput;
 use App\Repository\GoodRepository;
-use App\Repository\UserRepository;
 use App\Services\OrderItemInput\MergeDuplicateOrderItemInputService;
 use App\Services\User\GetUserService;
 use App\Services\User\NotFoundUserException;
